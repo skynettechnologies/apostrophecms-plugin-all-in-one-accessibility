@@ -1,0 +1,14 @@
+<%#
+  Paid Features tab. Read, filled and checked by assets/js/paid-features.js and
+  saved together with the Appearance Design settings (paid plans only).
+  Free plan: the content is blurred and inert, with the
+  upgrade overlay on top (views/partials/lock.ejs).
+-%>
+<div class="aioa-lockable">
+  <div class="aioa-lock-content aioa-stack">
+    <%- include('paid/mobile-position') %>
+    <%- include('paid/links') %>
+    <%- include('paid/toggles') %>
+  </div>
+  <%- include('lock', { lockId: 'paid-lock', lockMod: '' }) %>
+</div>

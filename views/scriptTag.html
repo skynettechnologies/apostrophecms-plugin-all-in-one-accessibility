@@ -1,1 +1,7 @@
-<script id="aioa-adawidget" src="https://www.skynettechnologies.com/accessibility/js/all-in-one-accessibility-js-widget-minify.js?colorcode=&token=&position="></script>
+{#
+  All in One Accessibility widget script, appended to <head> on every page (index.js -> scriptTag).
+  The widget loads the settings saved for the website by itself.
+#}
+{% if data.scriptUrl %}
+<script id="{{ data.scriptId }}" src="{{ data.scriptUrl }}" defer></script>
+{% endif %}
