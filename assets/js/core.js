@@ -119,6 +119,26 @@
     },
 
     /**
+     * Which side of one axis a saved exact offset uses (desktop and mobile). Saving sends
+     * only the chosen side and leaves the other one empty, so:
+     *   a value above 0 wins, the default side (right / bottom) first;
+     *   otherwise a saved 0 wins when the other side is empty ("0 px to the left");
+     *   otherwise the default side.
+     * Takes the two saved API values (numbers, numeric strings, null or ''); true = default side.
+     */
+    offsetSide(defaultValue, otherValue) {
+      const first = util.wholeNumber(defaultValue, null);
+      const second = util.wholeNumber(otherValue, null);
+      if (first > 0) {
+        return true;
+      }
+      if (second > 0) {
+        return false;
+      }
+      return !(second !== null && first === null);
+    },
+
+    /**
      * Whole numbers only in a number field: ".", ",", "e", "+" and "-" can't be typed, and a
      * pasted or dropped value such as "0.500" becomes a whole number (0). With max, the value
      * is also kept between 0 and max while typing.

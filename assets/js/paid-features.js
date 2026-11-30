@@ -25,7 +25,7 @@
 (function (AIOA, document) {
   'use strict';
 
-  const { $, checkedValue, checkRadio, positionValue, wholeNumber, wholeNumberField, requiredFields } = AIOA.util;
+  const { $, checkedValue, checkRadio, positionValue, wholeNumber, wholeNumberField, requiredFields, offsetSide } = AIOA.util;
 
   const LINKS = ['statement_link', 'report_problem_link'];
   const LINK_NAMES = { statement_link: 'Accessibility statement link', report_problem_link: 'Report a problem link' };
@@ -144,17 +144,17 @@
     checkRadio('position_mobile', positionValue(r.widget_position_mobile));
     updateMobilePreview();
 
-    // Horizontal: center offset first, then right wins over left (as on desktop)
+    // Horizontal: center offset first, then right (default) or left, as on desktop (AIOA.util.offsetSide)
     if (isSet(r.widget_position_horizontal_center_offset_mobile)) {
       setAxis('x', 'center', r.widget_position_horizontal_center_offset_mobile);
-    } else if (num(r.widget_position_left_mobile) > 0 && !(num(r.widget_position_right_mobile) > 0)) {
+    } else if (!offsetSide(r.widget_position_right_mobile, r.widget_position_left_mobile)) {
       setAxis('x', 'left', r.widget_position_left_mobile);
     } else {
       setAxis('x', 'right', r.widget_position_right_mobile);
     }
 
-    // Vertical: bottom wins over top (as on desktop)
-    if (num(r.widget_position_top_mobile) > 0 && !(num(r.widget_position_bottom_mobile) > 0)) {
+    // Vertical: bottom (default) or top, as on desktop
+    if (!offsetSide(r.widget_position_bottom_mobile, r.widget_position_top_mobile)) {
       setAxis('y', 'top', r.widget_position_top_mobile);
     } else {
       setAxis('y', 'bottom', r.widget_position_bottom_mobile);

@@ -13,7 +13,7 @@
 (function (AIOA, document) {
   'use strict';
 
-  const { $, $$, parseHex, checkedValue, checkRadio, positionValue, wholeNumber, wholeNumberField, requiredFields } = AIOA.util;
+  const { $, $$, parseHex, checkedValue, checkRadio, positionValue, wholeNumber, wholeNumberField, requiredFields, offsetSide } = AIOA.util;
   const state = AIOA.state;
   const config = AIOA.config;
 
@@ -51,10 +51,11 @@
       widget_icon_size: result.widget_icon_size || defaults.widget_icon_size,
       widget_size: result.widget_size || defaults.widget_size,
       widget_icon_size_custom: wholeNumber(result.widget_icon_size_custom, '') || '',
-      widget_position_top: wholeNumber(result.widget_position_top, 0),
-      widget_position_bottom: wholeNumber(result.widget_position_bottom, 0),
-      widget_position_left: wholeNumber(result.widget_position_left, 0),
-      widget_position_right: wholeNumber(result.widget_position_right, 0)
+      // Exact offsets: null when that side is not saved, so a saved 0 keeps its side (AIOA.util.offsetSide)
+      widget_position_top: wholeNumber(result.widget_position_top, null),
+      widget_position_bottom: wholeNumber(result.widget_position_bottom, null),
+      widget_position_left: wholeNumber(result.widget_position_left, null),
+      widget_position_right: wholeNumber(result.widget_position_right, null)
     };
   }
 
@@ -78,33 +79,15 @@
 
     $('#widget_icon_size_custom').value = settings.widget_icon_size_custom;
 
-    // Exact horizontal offset: right wins over left
-    const xField = $('#custom_position_x_value');
-    const xDirection = $('#custom_position_x_dir');
-    if (settings.widget_position_right > 0) {
-      xField.value = settings.widget_position_right;
-      xDirection.value = 'cust-pos-to-the-right';
-    } else if (settings.widget_position_left > 0) {
-      xField.value = settings.widget_position_left;
-      xDirection.value = 'cust-pos-to-the-left';
-    } else {
-      xField.value = 0;
-      xDirection.value = 'cust-pos-to-the-right'; // default direction
-    }
+    // Exact horizontal offset: right (default) or left, see offsetSide
+    const toRight = offsetSide(settings.widget_position_right, settings.widget_position_left);
+    $('#custom_position_x_value').value = (toRight ? settings.widget_position_right : settings.widget_position_left) || 0;
+    $('#custom_position_x_dir').value = toRight ? 'cust-pos-to-the-right' : 'cust-pos-to-the-left';
 
-    // Exact vertical offset: bottom wins over top
-    const yField = $('#custom_position_y_value');
-    const yDirection = $('#custom_position_y_dir');
-    if (settings.widget_position_bottom > 0) {
-      yField.value = settings.widget_position_bottom;
-      yDirection.value = 'cust-pos-to-the-lower';
-    } else if (settings.widget_position_top > 0) {
-      yField.value = settings.widget_position_top;
-      yDirection.value = 'cust-pos-to-the-upper';
-    } else {
-      yField.value = 0;
-      yDirection.value = 'cust-pos-to-the-lower'; // default direction
-    }
+    // Exact vertical offset: bottom (default) or top, see offsetSide
+    const toBottom = offsetSide(settings.widget_position_bottom, settings.widget_position_top);
+    $('#custom_position_y_value').value = (toBottom ? settings.widget_position_bottom : settings.widget_position_top) || 0;
+    $('#custom_position_y_dir').value = toBottom ? 'cust-pos-to-the-lower' : 'cust-pos-to-the-upper';
   }
 
   /**
